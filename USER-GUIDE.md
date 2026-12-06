@@ -20,9 +20,89 @@ designed to be a friendlier replacement for a folder full of shell scripts:
 
 ---
 
-## Quick start (Docker)
+## Complete setup guide
 
-Download the project with curl:
+### What you need
+
+- A computer or server that stays on while downloads run.
+- Docker Desktop on Windows or macOS, or Docker Engine on Linux.
+- A folder where YouTube videos should be saved.
+- About 2 GB of free disk space for the app and database, plus space for media.
+
+### Step 1: Install Docker
+
+#### Windows
+
+1. Download Docker Desktop from <https://www.docker.com/products/docker-desktop/>.
+2. Run the installer and accept the defaults.
+3. Start Docker Desktop.
+4. Wait until Docker Desktop says it is running.
+5. Open **PowerShell** from the Start menu.
+
+#### macOS
+
+1. Download Docker Desktop from <https://www.docker.com/products/docker-desktop/>.
+2. Open the downloaded `.dmg` file.
+3. Drag Docker to Applications.
+4. Open Docker from Applications.
+5. Wait until Docker says it is running.
+6. Open **Terminal**.
+
+#### Linux (Ubuntu or Debian)
+
+```bash
+sudo apt update
+```
+
+```bash
+sudo apt install -y curl
+```
+
+```bash
+curl -fsSL https://get.docker.com -o get-docker.sh
+```
+
+```bash
+sudo sh get-docker.sh
+```
+
+```bash
+rm get-docker.sh
+```
+
+```bash
+sudo systemctl enable --now docker
+```
+
+```bash
+sudo usermod -aG docker "$USER"
+```
+
+Log out and log back in after the last command.
+
+Confirm Docker is available:
+
+```bash
+docker --version
+```
+
+```bash
+docker compose version
+```
+
+### Step 2: Download YourTube Manager
+
+Repository:
+
+```text
+https://github.com/Heroin-Bob/YourTube-Manager
+```
+
+#### Linux or macOS with curl
+
+```bash
+cd ~/Downloads
+```
 
 ```bash
 curl -L -o yourtube-manager.tar.gz https://github.com/Heroin-Bob/YourTube-Manager/archive/refs/heads/main.tar.gz
@@ -36,7 +116,30 @@ tar -xzf yourtube-manager.tar.gz
 cd YourTube-Manager-main
 ```
 
-Or clone it with git:
+#### Windows with PowerShell
+
+```powershell
+cd $HOME\Downloads
+```
+
+```powershell
+curl.exe -L -o yourtube-manager.zip https://github.com/Heroin-Bob/YourTube-Manager/archive/refs/heads/main.zip
+```
+
+```powershell
+Expand-Archive -Path yourtube-manager.zip -DestinationPath .
+```
+
+```powershell
+cd YourTube-Manager-main
+```
+
+#### Download the ZIP from GitHub
+
+On GitHub, click **Code** and choose **Download ZIP**. Extract it, then open a terminal in
+that folder.
+
+#### Clone with git
 
 ```bash
 git clone https://github.com/Heroin-Bob/YourTube-Manager.git
@@ -46,36 +149,288 @@ git clone https://github.com/Heroin-Bob/YourTube-Manager.git
 cd YourTube-Manager
 ```
 
-Create the environment file:
+Confirm you are in the project folder:
+
+```bash
+ls
+```
+
+On Windows PowerShell, use:
+
+```powershell
+dir
+```
+
+You should see `docker-compose.yml`, `Dockerfile`, `env.example`, and this guide.
+
+### Step 3: Create your settings file
+
+Copy the visible example file:
+
+#### Windows PowerShell
+
+```powershell
+Copy-Item env.example .env
+```
+
+#### macOS or Linux
 
 ```bash
 cp env.example .env
 ```
 
-Edit `.env` and set `PUID`, `PGID`, `TZ`, `AUTH_PASSWORD`, and `MEDIA_PATH`.
+The hidden `.env.example` file has the same content.
 
-Create the default local folders:
+Open `.env` in a text editor and start with:
 
-```bash
-mkdir -p downloads config
+```dotenv
+PUID=1000
+PGID=1000
+TZ=Etc/UTC
+WEB_PORT=8080
+AUTH_PASSWORD=change-this-password
+MEDIA_PATH=./downloads
 ```
 
-Build and start the container:
+- `PUID` and `PGID` control which user owns downloaded files.
+- `TZ` sets the timezone for schedules.
+- `WEB_PORT` is the browser port.
+- `AUTH_PASSWORD` protects the web page. Change it.
+- `MEDIA_PATH` is the host folder where videos are saved.
+
+For a first test, use:
+
+```dotenv
+MEDIA_PATH=./downloads
+```
+
+To use a different folder, create it first and use its full path.
+
+Linux or macOS example:
+
+```dotenv
+MEDIA_PATH=/home/yourname/YouTube
+```
+
+Windows example:
+
+```dotenv
+MEDIA_PATH=D:/YouTube
+```
+
+Use forward slashes in `.env`, even on Windows.
+
+### Step 4: Find your user and group ID on Linux or macOS
+
+Run:
+
+```bash
+id -u
+```
+
+```bash
+id -g
+```
+
+Put the first number into `PUID` and the second number into `PGID` in `.env`.
+
+On Windows, leave both at `1000`.
+
+### Step 5: Start the container
+
+Make sure Docker Desktop or the Docker service is running.
 
 ```bash
 docker compose up -d --build
 ```
 
-Open **http://SERVER-IP:8080**.
+The first build can take several minutes.
 
-The container exposes:
+Check the container:
 
-| Path | Purpose |
-| --- | --- |
-| `/config` | SQLite database, yt-dlp archive, cookies, app state. Back this up. |
-| `/downloads` | Default media destination. Point this at your real library. |
+```bash
+docker compose ps
+```
 
-For a first test without a NAS, leave `MEDIA_PATH=./downloads`.
+View live logs:
+
+```bash
+docker compose logs -f
+```
+
+Press `Ctrl+C` to stop viewing logs. This does not stop the container.
+
+### Step 6: Open the web page
+
+Open:
+
+```text
+http://localhost:8080
+```
+
+If you changed `WEB_PORT`, use the new port.
+
+From another device on a trusted private network, use the server IP:
+
+```text
+http://192.168.1.50:8080
+```
+
+YourTube Manager is meant for local or trusted private-network use. Do not forward this port
+on your router or expose it to the internet. For remote access, use a VPN rather than opening
+the port.
+
+When asked for authentication, the username can be anything. Use the password from
+`AUTH_PASSWORD`.
+
+### If Jellyfin or Plex is also running in Docker
+
+If the media server and YourTube Manager run in separate containers, attach YourTube
+Manager to the media server's Docker network and use the container name as the address.
+
+Find the container names:
+
+```bash
+docker ps --format '{{.Names}}'
+```
+
+Find the Jellyfin network:
+
+```bash
+docker inspect jellyfin --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{"\n"}}{{end}}'
+```
+
+Find the Plex network if Plex is also in Docker:
+
+```bash
+docker inspect plex --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{"\n"}}{{end}}'
+```
+
+Create `docker-compose.override.yml` next to `docker-compose.yml`.
+
+For Jellyfin only:
+
+```yaml
+services:
+  yourtube-manager:
+    networks:
+      - default
+      - jellyfin
+networks:
+  jellyfin:
+    external: true
+    name: jellyfin_default
+```
+
+For Jellyfin and Plex together:
+
+```yaml
+services:
+  yourtube-manager:
+    networks:
+      - default
+      - jellyfin
+      - plex
+networks:
+  jellyfin:
+    external: true
+    name: jellyfin_default
+  plex:
+    external: true
+    name: plex_default
+```
+
+Replace `jellyfin_default` or `plex_default` if `docker inspect` shows a different network
+name.
+
+Apply the change:
+
+```bash
+docker compose up -d --force-recreate
+```
+
+Use these internal addresses in Settings → Media Servers:
+
+- Jellyfin: `http://jellyfin:8096`
+- Plex: `http://plex:32400`
+
+Test from the YourTube Manager container:
+
+```bash
+docker exec yourtube-manager curl -fsS http://jellyfin:8096/System/Info/Public
+```
+
+```bash
+docker exec yourtube-manager curl -fsS -o /dev/null -w "%{http_code}\n" http://plex:32400/identity
+```
+
+If the media server uses host networking, use the host IP and port instead.
+
+If the media server uses HTTPS with a self-signed certificate, disable **Verify HTTPS
+certificates** in the media settings.
+
+### Step 7: Complete the first-run wizard
+
+The wizard opens automatically on the first visit. It guides you through:
+
+- Plex
+- Jellyfin
+- Existing yt-dlp archive
+- Channel list
+- Thumbnails
+- SponsorBlock
+- YouTube cookies and subscriptions
+
+To reopen the wizard later:
+
+```text
+http://localhost:8080/first-time-set-up-wizard?force=1
+```
+
+### Step 8: Add channels and start downloading
+
+Open **Discover** to search YouTube, or open **Subscriptions** to manage channels.
+
+Use **Add channel** to follow a creator. Use the **Dashboard** quick download box for
+one-off videos.
+
+### Common Docker commands
+
+Stop the app:
+
+```bash
+docker compose stop
+```
+
+Start it again:
+
+```bash
+docker compose start
+```
+
+Restart it:
+
+```bash
+docker compose restart
+```
+
+View logs:
+
+```bash
+docker compose logs -f
+```
+
+Update after downloading a newer version:
+
+```bash
+docker compose up -d --build
+```
+
+Remove the container and network but keep settings and downloads:
+
+```bash
+docker compose down
+```
 
 ---
 
@@ -452,12 +807,8 @@ debounced (default 20 seconds) so a batch of downloads results in one scan.
    selected, a full `Library/Refresh` is performed.
 4. Enable **Trigger Jellyfin rescans**.
 
-If Jellyfin and the manager both run in Docker and Jellyfin is published only on
-the host’s LAN IP, a container may not be able to reach it. In that case attach the
-manager to Jellyfin’s Docker network and use the internal URL
-`http://jellyfin:8096` (see `docker-compose.override.yml`). If your server is HTTPS
-with a self-signed certificate, disable **Verify HTTPS certificates** in the media
-settings.
+If Jellyfin or Plex also run in Docker, see **If Jellyfin or Plex is also running in Docker**
+in the complete setup guide at the top of this document.
 
 You can also trigger a rescan manually at any time from the media settings,
 the Media Servers tab, or dashboard.
@@ -566,13 +917,38 @@ The app never logs or returns cookie values through its API.
 
 ## Security
 
-The web UI controls downloads and can read your download path, so do not expose it
-directly to the public internet.
+YourTube Manager is intended to run locally or on a trusted private network. It controls
+downloads and can read download paths, cookies, and media-server tokens, so it should not be
+exposed to the wider network or the public internet.
 
-- Set `AUTH_PASSWORD` in `.env` to enable HTTP Basic authentication.
-  The username can be anything; the password is what matters.
-- Keep the UI on your LAN or behind a VPN/reverse proxy with TLS.
+- Run it on the same machine or a trusted private LAN.
+- Do not publish or forward the web port, default `8080`, to the internet or an untrusted network.
+- Do not treat `AUTH_PASSWORD` as a substitute for network isolation. It is an extra layer.
+- If remote access is necessary, use a VPN such as WireGuard or Tailscale instead of opening a port.
 - Tokens and cookies are stored in `/config`; protect that directory.
+
+To bind the web UI to the machine running Docker only, change the port mapping in
+`docker-compose.yml`.
+
+Instead of:
+
+```yaml
+ports:
+  - "${WEB_PORT:-8080}:8080"
+```
+
+Use:
+
+```yaml
+ports:
+  - "127.0.0.1:${WEB_PORT:-8080}:8080"
+```
+
+Then recreate the container:
+
+```bash
+docker compose up -d --force-recreate
+```
 
 ---
 
