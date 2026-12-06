@@ -1,0 +1,48 @@
+# Direct SMB/CIFS mount variant. Use this instead of docker-compose.yml when
+# you want the container to read/write your NAS share without a host mount.
+#
+#   cp .env.example .env
+#   # fill in SMB_HOST / SMB_DEVICE / SMB_USER / SMB_PASSWORD
+#   docker compose -f docker-compose.smb.yml up -d --build
+#
+# Note: changing the SMB settings later requires recreating the volume:
+#   docker compose -f docker-compose.smb.yml down
+#   docker volume rm yt-dlp_ez_manager_youtube_media
+#   docker compose -f docker-compose.smb.yml up -d
+services:
+  yt-dlp-ez:
+    build:
+      context: .
+      args:
+        TARGETARCH: ${TARGETARCH:-amd64}
+    image: yt-dlp-ez-manager:latest
+    container_name: yt-dlp-ez-manager
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    env_file:
+      - .env
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Etc/UTC}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-}
+    volumes:
+      - ./config:/config
+      - youtube_media:/downloads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  youtube_media:
+    driver: local
+    driver_opts:
+      type: cifs
+      # e.g. //192.168.1.50/Media/YouTube
+      device: "${SMB_DEVICE}"
+      # SMB password with commas or special characters may need escaping.
+      o: "addr=${SMB_HOST},username=${SMB_USER},password=${SMB_PASSWORD},uid=${PUID:-1000},gid=${PGID:-1000},vers=${SMB_VERSION:-3.0},iocharset=utf8,file_mode=0775,dir_mode=0775"
