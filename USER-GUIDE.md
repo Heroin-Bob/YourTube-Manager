@@ -49,7 +49,7 @@ cd YourTube-Manager
 Create the environment file:
 
 ```bash
-cp .env.example .env
+cp env.example .env
 ```
 
 Edit `.env` and set `PUID`, `PGID`, `TZ`, `AUTH_PASSWORD`, and `MEDIA_PATH`.

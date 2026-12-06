@@ -202,18 +202,18 @@ You should now see files including `docker-compose.yml`, `Dockerfile`, and `READ
 
 ## Step 3: Create your settings file
 
-The project includes a file called `.env.example`. Copy it to a new file called `.env`.
+The project includes a file called `env.example`. Copy it to a new file called `.env`. The hidden `.env.example` file is the same content if your file manager shows hidden files.
 
 ### Windows PowerShell
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item env.example .env
 ```
 
 ### macOS or Linux
 
 ```bash
-cp .env.example .env
+cp env.example .env
 ```
 
 Now open `.env` in a text editor such as Notepad, TextEdit, or VS Code.
