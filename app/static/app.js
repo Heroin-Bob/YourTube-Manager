@@ -1,4 +1,4 @@
-/* YT-DLP EZ Manager — front-end */
+/* YourTube Manager — front-end */
 "use strict";
 
 // ---------------------------------------------------------------------------
@@ -6775,9 +6775,9 @@ function renderSetupRequired() {
 # folder where you want your YouTube library to be saved.
 MEDIA_PATH=/path/to/your/youtube/library`;
   const composeCode = `services:
-  yt-dlp-ez:
-    image: yt-dlp-ez-manager:latest
-    container_name: yt-dlp-ez-manager
+  yourtube-manager:
+    image: yourtube-manager:latest
+    container_name: yourtube-manager
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -6789,7 +6789,7 @@ MEDIA_PATH=/path/to/your/youtube/library`;
   const commandCode = `# From the folder that contains docker-compose.yml:
 mkdir -p downloads
 docker compose up -d
-docker compose logs -f yt-dlp-ez`;
+docker compose logs -f yourtube-manager`;
   const statusParts = [];
   if (!d.exists) statusParts.push("the folder does not exist");
   if (!d.writable) statusParts.push("it is not writable");

@@ -1,11 +1,11 @@
 services:
-  yt-dlp-ez:
+  yourtube-manager:
     build:
       context: .
       args:
         TARGETARCH: ${TARGETARCH:-amd64}
-    image: yt-dlp-ez-manager:latest
-    container_name: yt-dlp-ez-manager
+    image: yourtube-manager:latest
+    container_name: yourtube-manager
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-8080}:8080"

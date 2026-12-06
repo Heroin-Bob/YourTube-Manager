@@ -1,4 +1,4 @@
-"""FastAPI application and HTTP API for YT-DLP EZ Manager."""
+"""FastAPI application and HTTP API for YourTube Manager."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
 )
-log = logging.getLogger("ez-manager")
+log = logging.getLogger("yourtube-manager")
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -271,7 +271,7 @@ async def lifespan(app: FastAPI):
     services.start()
     library.DURATION_PROBER.start()
     library.AVATAR_BACKFILLER.start()
-    log.info("YT-DLP EZ Manager started (yt-dlp %s)", updater.current_version())
+    log.info("YourTube Manager started (yt-dlp %s)", updater.current_version())
     try:
         yield
     finally:
@@ -293,7 +293,7 @@ async def lifespan(app: FastAPI):
         except Exception:  # noqa: BLE001
             pass
         manager.stop()
-        log.info("YT-DLP EZ Manager stopped")
+        log.info("YourTube Manager stopped")
 
 
 app = FastAPI(title=config.APP_NAME, version="0.1.0", lifespan=lifespan)
@@ -317,7 +317,7 @@ async def basic_auth(request: Request, call_next):
             pass
     return Response(
         status_code=401,
-        headers={"WWW-Authenticate": 'Basic realm="YT-DLP EZ Manager"'},
+        headers={"WWW-Authenticate": 'Basic realm="YourTube Manager"'},
         content="Authentication required",
     )
 
@@ -372,7 +372,7 @@ def _settings_payload() -> dict:
 def _is_writable(path: Path) -> bool:
     try:
         path.mkdir(parents=True, exist_ok=True)
-        probe = path / ".ez-manager-write-test"
+        probe = path / ".yourtube-manager-write-test"
         probe.write_text("ok", encoding="utf-8")
         probe.unlink()
         return True
@@ -909,7 +909,7 @@ def test_path(payload: PathTestRequest):
     path = Path(payload.path or db.get_setting("download_dir") or "/downloads").expanduser()
     try:
         path.mkdir(parents=True, exist_ok=True)
-        probe = path / ".ez-manager-write-test"
+        probe = path / ".yourtube-manager-write-test"
         probe.write_text("ok", encoding="utf-8")
         probe.unlink()
     except OSError as exc:

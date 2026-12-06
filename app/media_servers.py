@@ -82,7 +82,7 @@ def plex_test(url: str, token: str, verify: bool = False) -> dict:
     base = _normalize_base(url, default_port=32400)
     if not token:
         raise MediaServerError("Plex token is required")
-    headers = {"Accept": "application/json", "User-Agent": "yt-dlp-ez-manager"}
+    headers = {"Accept": "application/json", "User-Agent": "yourtube-manager"}
     try:
         with _client(verify) as client:
             response = client.get(
@@ -286,7 +286,7 @@ def _jellyfin_headers(api_key: str) -> dict:
         "Accept": "application/json",
         "X-Emby-Token": api_key,
         "Authorization": f'MediaBrowser Token="{api_key}"',
-        "User-Agent": "yt-dlp-ez-manager",
+        "User-Agent": "yourtube-manager",
     }
 
 

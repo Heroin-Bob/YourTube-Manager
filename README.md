@@ -88,32 +88,95 @@ docker compose version
 
 ## Step 2: Download this project
 
+Repository:
+
+```text
+https://github.com/Heroin-Bob/YourTube-Manager
+```
+
+You can download the project in whichever way is easiest for you. `curl` is already included
+on Windows 10 and Windows 11, macOS, and most Linux systems.
+
+### Option A: Download with curl on Linux or macOS
+
+Open Terminal and run:
+
+```bash
+cd ~/Downloads
+```
+
+```bash
+curl -L -o yourtube-manager.tar.gz https://github.com/Heroin-Bob/YourTube-Manager/archive/refs/heads/main.tar.gz
+```
+
+```bash
+tar -xzf yourtube-manager.tar.gz
+```
+
+```bash
+cd YourTube-Manager-main
+```
+
+Confirm you are in the project folder:
+
+```bash
+ls
+```
+
+### Option B: Download with curl on Windows
+
+Open PowerShell and run:
+
+```powershell
+cd $HOME\Downloads
+```
+
+```powershell
+curl.exe -L -o yourtube-manager.zip https://github.com/Heroin-Bob/YourTube-Manager/archive/refs/heads/main.zip
+```
+
+```powershell
+Expand-Archive -Path yourtube-manager.zip -DestinationPath .
+```
+
+```powershell
+cd YourTube-Manager-main
+```
+
+Confirm you are in the project folder:
+
+```powershell
+dir
+```
+
+### Option C: Download the ZIP from GitHub
+
 On GitHub, click the green **Code** button and choose **Download ZIP**.
 
 Extract the ZIP to a folder you can easily find.
 
-For example:
+Examples:
 
-- Windows: `C:\Users\YourName\Downloads\yourtube-manager`
-- macOS: `/Users/YourName/Downloads/yourtube-manager`
-- Linux: `/home/yourname/yourtube-manager`
+- Windows: `C:\Users\YourName\Downloads\YourTube-Manager-main`
+- macOS: `/Users/YourName/Downloads/YourTube-Manager-main`
+- Linux: `/home/yourname/Downloads/YourTube-Manager-main`
 
 Open a terminal in that folder.
 
-### Windows
+#### Windows
 
-Open the folder in File Explorer, hold **Shift**, right-click in the folder, and choose
+Open the folder in File Explorer, hold **Shift**, right-click inside the folder, and choose
 **Open PowerShell window here**.
 
-### macOS or Linux
+#### macOS or Linux
 
 Open Terminal and change into the folder:
 
 ```bash
-cd /path/to/yourtube-manager
+cd /path/to/YourTube-Manager-main
 ```
 
-Replace `/path/to/yourtube-manager` with the real folder path.
+Replace `/path/to/YourTube-Manager-main` with the real folder path.
 
 Confirm you are in the right place:
 
@@ -121,13 +184,19 @@ Confirm you are in the right place:
 ls
 ```
 
-On Windows PowerShell, use:
+### Option D: Clone with git
 
-```powershell
-dir
+If you already use git:
+
+```bash
+git clone https://github.com/Heroin-Bob/YourTube-Manager.git
 ```
 
-You should see files including `docker-compose.yml`, `Dockerfile`, and `README.md`.
+```bash
+cd YourTube-Manager
+```
+
+You should now see files including `docker-compose.yml`, `Dockerfile`, and `README.md`.
 
 ---
 
@@ -237,7 +306,7 @@ Check that the container started:
 docker compose ps
 ```
 
-You should see a container named `yt-dlp-ez-manager` with a status that includes `Up`.
+You should see a container named `yourtube-manager` with a status that includes `Up`.
 
 View the logs:
 

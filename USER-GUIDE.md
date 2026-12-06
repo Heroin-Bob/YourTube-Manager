@@ -1,4 +1,4 @@
-# YT-DLP EZ Manager
+# YourTube Manager
 
 A small, self-hosted web manager for YouTube downloads built around **yt-dlp**. It is
 designed to be a friendlier replacement for a folder full of shell scripts:
@@ -22,13 +22,47 @@ designed to be a friendlier replacement for a folder full of shell scripts:
 
 ## Quick start (Docker)
 
+Download the project with curl:
+
 ```bash
-cd /path/to/yt-dlp_ez_manager
+curl -L -o yourtube-manager.tar.gz https://github.com/Heroin-Bob/YourTube-Manager/archive/refs/heads/main.tar.gz
+```
 
+```bash
+tar -xzf yourtube-manager.tar.gz
+```
+
+```bash
+cd YourTube-Manager-main
+```
+
+Or clone it with git:
+
+```bash
+git clone https://github.com/Heroin-Bob/YourTube-Manager.git
+```
+
+```bash
+cd YourTube-Manager
+```
+
+Create the environment file:
+
+```bash
 cp .env.example .env
-# edit .env: PUID, PGID, TZ, AUTH_PASSWORD, MEDIA_PATH
+```
 
+Edit `.env` and set `PUID`, `PGID`, `TZ`, `AUTH_PASSWORD`, and `MEDIA_PATH`.
+
+Create the default local folders:
+
+```bash
 mkdir -p downloads config
+```
+
+Build and start the container:
+
+```bash
 docker compose up -d --build
 ```
 
@@ -133,7 +167,7 @@ options on the volume. Recreate it:
 
 ```bash
 docker compose -f docker-compose.smb.yml down
-docker volume rm yt-dlp_ez_manager_youtube_media
+docker volume rm yourtube-manager_youtube_media
 docker compose -f docker-compose.smb.yml up -d
 ```
 

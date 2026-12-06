@@ -7,16 +7,16 @@
 #
 # Note: changing the SMB settings later requires recreating the volume:
 #   docker compose -f docker-compose.smb.yml down
-#   docker volume rm yt-dlp_ez_manager_youtube_media
+#   docker volume rm yourtube-manager_youtube_media
 #   docker compose -f docker-compose.smb.yml up -d
 services:
-  yt-dlp-ez:
+  yourtube-manager:
     build:
       context: .
       args:
         TARGETARCH: ${TARGETARCH:-amd64}
-    image: yt-dlp-ez-manager:latest
-    container_name: yt-dlp-ez-manager
+    image: yourtube-manager:latest
+    container_name: yourtube-manager
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-8080}:8080"

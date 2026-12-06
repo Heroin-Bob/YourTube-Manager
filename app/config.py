@@ -1,11 +1,11 @@
-"""Runtime configuration for YT-DLP EZ Manager."""
+"""Runtime configuration for YourTube Manager."""
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
 
-APP_NAME = "YT-DLP EZ Manager"
+APP_NAME = "YourTube Manager"
 
 # Where persistent application state lives (database, cookies, archive).
 CONFIG_DIR = Path(os.environ.get("CONFIG_DIR", "/config")).expanduser()
